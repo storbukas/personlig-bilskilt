@@ -25,6 +25,10 @@ Alt du trenger å gjøre for å generere [personlig bilskilt](https://fiy.no/svv
 
 > `https://personlig-bilskilt.storbukas.no/DITT-SKILT`
 
+Vil du se skiltet før du bruker det, kan du lage det i generatoren på [forsiden](https://personlig-bilskilt.storbukas.no/). Der får du også ferdig URL, Markdown og HTML.
+
+Tillatte tegn er A–Z, Æ, Ø, Å, tall, mellomrom og bindestrek. Annen tekst gir `400 Bad Request` i stedet for et skilt.
+
 ### Eksempel
 
 ```html
@@ -92,10 +96,9 @@ Du kan også generere andre skilttyper
 <img src="https://personlig-bilskilt.storbukas.no/militaer/HV">
 ```
 
-<a href="https://personlig-bilskilt.storbukas.no/militaer/AK-47" target="_blank">
+<a href="https://personlig-bilskilt.storbukas.no/militaer/HV" target="_blank">
   <img src="https://personlig-bilskilt.storbukas.no/militaer/HV">
 </a>
-
 
 #### AMBASSADE
 
@@ -107,7 +110,19 @@ Du kan også generere andre skilttyper
   <img src="https://personlig-bilskilt.storbukas.no/ambassade/TAXFREE">
 </a>
 
+#### RALLY
+
+```html
+<img src="https://personlig-bilskilt.storbukas.no/rally/WRC">
+```
+
+<a href="https://personlig-bilskilt.storbukas.no/rally/WRC" target="_blank">
+  <img src="https://personlig-bilskilt.storbukas.no/rally/WRC">
+</a>
+
 ## Lokal utvikling
+
+Appen er en [Cloudflare Worker](https://developers.cloudflare.com/workers/) skrevet i TypeScript. Du trenger Node.js 22 eller nyere.
 
 Start med å hente repoet
 
@@ -121,7 +136,7 @@ Gå inn i mappen
 cd personlig-bilskilt
 ```
 
-Istaller avhengigheter
+Installer avhengigheter
 
 ```
 npm install
@@ -130,129 +145,51 @@ npm install
 Kjør opp applikasjonen
 
 ```
-npm run build
-npm start
+npm run dev
 ```
 
-For hver endring du gjør er du nødt til å bygge på nytt for å se resultatet, med `npm run build`
+Så er applikasjonen tilgjengelig på [http://localhost:8787](http://localhost:8787), og den lastes på nytt når du endrer koden.
 
-Hvis du vil serve applikasjonen med hot-reloading, kan du kjøre følgende
-
-```
-npm run start:dev
-```
-
-Så er applikasjonen tilgjengelig på port **[8080](http://localhost:8080)**, altså [http://localhost:8080](http://localhost:8080)
+Kjør testene og typesjekken med
 
 ```
-App listening on port 8080
+npm test
+npm run typecheck
 ```
 
-## Deploy på GCP (Google Cloud Platform)
+### Slik henger det sammen
 
-> *Forutsetter at du allerede har [satt opp et prosjekt på Google Cloud](https://cloud.google.com/ai-platform/notebooks/docs/before-you-begin)*.
+- [`src/index.ts`](src/index.ts) tar imot forespørselen og velger mellom forsiden og et skilt.
+- [`src/skilt.ts`](src/skilt.ts) har skilttypene, fargene og rensingen av teksten.
+- [`media/personlig-bilskilt.svg`](media/personlig-bilskilt.svg) er malen for skiltet, med fonten innebygd som woff2.
+- [`src/forside.html`](src/forside.html) er generatoren på forsiden.
 
-> Eksempel under forutsetter at du bruker Google Cloud Shell, noen av eksemplene som **Wev Preview** gjelder ikke dersom du benytter lokal terminal.
+## Deploy på Cloudflare Workers
 
----
+> *Forutsetter at du har en [Cloudflare-konto](https://dash.cloudflare.com/sign-up). Gratisplanen holder.*
 
-Start med å hente repoet
-
-```
-git clone https://github.com/storbukas/personlig-bilskilt
-```
-
-Gå inn i mappen
+Logg inn og deploy
 
 ```
-cd personlig-bilskilt
+npx wrangler login
+npm run deploy
 ```
 
-Cloud Shell lar deg teste applikasjonen før du deployer, sånn at du kan sjekke at den kjører som forventet.
+Worker-en havner da på `https://personlig-bilskilt.<ditt-subdomene>.workers.dev`, med mindre du har satt opp eget domene.
 
-For å teste applikasjonen, skriv inn følgende
-
-```
-export PORT=8080 && npm install
-npm start
-```
-
-Se en forhåndsvisning av appen din ved å trykke på **"Web preview"**
-
-For å **deploye applikasjonen** må du kjøre
-
-```
-gcloud app deploy
-```
-
-Dersom deploy er vellyket, vil du få en melding som ligner på denne
-
-```
-Updating service [personlig-bilskilt]...done.
-Setting traffic split for service [personlig-bilskilt]...done.
-Deployed service [personlig-bilskilt] to [https://personlig-bilskilt-dot-storbukas-no.uc.r.appspot.com]
-
-You can stream logs from the command line by running:
-  $ gcloud app logs tail -s personlig-bilskilt
-  
-To view your application in the web browser run:
-  $ gcloud app browse -s personlig-bilskilt
-```
-
-I mitt tilfelle kan jeg nå min applikasjon på: https://personlig-bilskilt-dot-storbukas-no.uc.r.appspot.com
-
-Jeg ønsket å ha en *litt* kortere URL, og valgte derfor å sette opp [dispatch.yaml](https://cloud.google.com/appengine/docs/standard/python/reference/dispatch-yaml) og [custom domain](https://cloud.google.com/appengine/docs/standard/python/mapping-custom-domains).
-
-**dispatch.yaml**
-```yaml
-dispatch:
-  - url: personlig-bilskilt.storbukas.no/*
-    service: personlig-bilskilt
-```
-
-Slik at jeg kan nå applikasjonen via https://personlig-bilskilt.storbukas.no.
+Jeg ønsket å nå applikasjonen via https://personlig-bilskilt.storbukas.no, og har derfor satt opp en [route](https://developers.cloudflare.com/workers/configuration/routing/routes/) i [`wrangler.jsonc`](wrangler.jsonc). Bytt ut eller fjern `routes` der dersom du forker repoet.
 
 ### Konfigurer deploy action (GitHub Action)
 
-[Deploy til App Engine](https://github.com/storbukas/personlig-bilskilt/blob/main/.github/workflows/deploy.yml) (GitHub Action) bruker secrets som må bli satt opp dersom du forker repoet, og vil at endringer på master automatisk blir deployet til GCP.
+[CI](.github/workflows/ci.yml) (GitHub Action) kjører typesjekk og tester på hver pull request, og deployer til Cloudflare når noe merges til `main`. Deployen bruker to [secrets](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions) som må settes opp i repoet:
 
-```yaml
-- name: Setup Cloud SDK
-  uses: google-github-actions/setup-gcloud@v0.2.0
-  with:
-    project_id: ${{ secrets.GCP_PROJECT }}
-    service_account_key: ${{ secrets.GCP_SA_KEY }}
-```
+- `CLOUDFLARE_API_TOKEN`: et [API-token](https://dash.cloudflare.com/profile/api-tokens) laget med malen **Edit Cloudflare Workers**
 
-#### Konfigurasjon
-
-1. Opprett et nytt Google Cloud Project (eller velg et eksisterende prosjekt)
-
-2. [Initialiser App Engine-appen din med prosjektet ditt](https://cloud.google.com/appengine/docs/standard/nodejs/console#console)
-
-3. Opprett en **Google Cloud-tjenestekonto** eller velg en eksisterende
-
-4. Legg til følgende **Cloud IAM-roller** i tjenestekontoen din:
-
-     - `App Engine Admin` - tillater oppretting av nye App Engine-apper
-
-     - `Service Account User` - kreves for å distribuere til App Engine som servicekonto
-
-     - `Storage Admin` - tillater opplasting av kildekoden
-
-     - `Cloud Build Editor` - tillater bygging av kildekode
-
-5. Last ned en **JSON-tjenestekontonøkkel** for tjenestekontoen
-
-6. Legg til følgende **[secrets](https://docs.github.com/en/actions/reference/encrypted-secrets)** i repoet:
-
-     - `GCP_PROJECT`: Google Cloud-prosjekt-ID
-
-     - `GCP_SA_KEY`: den nedlastede tjenestekontonøkkelen
+- `CLOUDFLARE_ACCOUNT_ID`: konto-ID-en din, som du finner med `npx wrangler whoami`
 
 ## Standalone SVG-generering
 
-Det er også mulig å bruke `<script>` taggen i SVG for å endre tekst basert på query params, men siden **GitHub sanerer SVG-filer** det linkes til og fjerner `<script>` taggen har jeg lagd en enkel Node.js og Express server som håndterer dette.
+Det er også mulig å bruke `<script>` taggen i SVG for å endre tekst basert på query params, men siden **GitHub sanerer SVG-filer** det linkes til og fjerner `<script>` taggen har jeg lagd en enkel Cloudflare Worker som håndterer dette.
 
 Dette kan du teste her: http://git.storbukas.no/personlig-kjennemerke.svg?kjennemerke=GITHUB
 
