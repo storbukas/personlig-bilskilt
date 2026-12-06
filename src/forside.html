@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personlig bilskilt</title>
+<meta name="description" content="Lag en SVG av ditt personlige bilskilt, og bruk den som badge på GitHub.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚗%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bakgrunn: #f3f4f1;
+    --flate: #ffffff;
+    --asfalt: #2b2f33;
+    --stripe: #f4c20d;
+    --tekst: #1c1f22;
+    --dempet: #5c646b;
+    --linje: #d9dcd6;
+    --aksent: #003399;
+    --aksent-tekst: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bakgrunn: #15181b;
+      --flate: #1f2327;
+      --asfalt: #0d0f11;
+      --tekst: #eceeea;
+      --dempet: #9aa3ab;
+      --linje: #343a40;
+      --aksent: #7da2ff;
+      --aksent-tekst: #0d0f11;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bakgrunn);
+    color: var(--tekst);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 20px 56px;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .ingress {
+    margin: 0 0 28px;
+    color: var(--dempet);
+  }
+  .vei {
+    display: grid;
+    place-items: center;
+    min-height: 200px;
+    padding: 32px 20px;
+    border-radius: 12px;
+    background:
+      linear-gradient(90deg, var(--stripe) 0 40px, transparent 40px 80px) 0 calc(100% - 18px) / 80px 4px repeat-x,
+      var(--asfalt);
+  }
+  .vei img {
+    display: block;
+    width: min(100%, 472px);
+    aspect-ratio: 236.22 / 62;
+  }
+  form {
+    display: grid;
+    gap: 20px;
+    margin-top: 24px;
+  }
+  label, legend {
+    display: block;
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--linje);
+    border-radius: 8px;
+    background: var(--flate);
+    color: var(--tekst);
+    font: inherit;
+  }
+  #kjennemerke {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  #kjennemerke::placeholder { color: var(--dempet); opacity: 0.6; }
+  .hjelp {
+    margin: 6px 0 0;
+    color: var(--dempet);
+    font-size: 13px;
+  }
+  .typer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .typer label {
+    margin: 0;
+    padding: 5px 12px;
+    border: 3px solid var(--ramme);
+    border-left: 12px solid var(--flaggband);
+    border-radius: 6px;
+    background: var(--skilt);
+    color: var(--skrift);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px var(--linje);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  .typer input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .typer label:has(input:checked) { outline-color: var(--aksent); }
+  .typer label:has(input:focus-visible) { outline-color: var(--tekst); }
+  .kode {
+    display: grid;
+    gap: 14px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--linje);
+  }
+  .rad {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+  .rad input {
+    font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-overflow: ellipsis;
+  }
+  button {
+    min-width: 92px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--aksent);
+    color: var(--aksent-tekst);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:focus-visible, input[type="text"]:focus-visible {
+    outline: 2px solid var(--aksent);
+    outline-offset: 2px;
+  }
+  footer {
+    margin-top: 36px;
+    color: var(--dempet);
+    font-size: 13px;
+  }
+  a { color: var(--aksent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Personlig bilskilt</h1>
+  <p class="ingress">Lag en SVG av skiltet ditt, og bruk den som badge på GitHub eller hvor du vil.</p>
+
+  <div class="vei">
+    <img id="forhandsvisning" alt="" width="472" height="124">
+  </div>
+
+  <form id="generator" autocomplete="off">
+    <div>
+      <label for="kjennemerke">Tekst på skiltet</label>
+      <input type="text" id="kjennemerke" placeholder="GEEK" spellcheck="false" autocapitalize="characters" aria-describedby="kjennemerke-hjelp">
+      <p class="hjelp" id="kjennemerke-hjelp">Opptil <span id="maks"></span> tegn: A–Z, Æ, Ø, Å, tall, mellomrom og bindestrek.</p>
+    </div>
+
+    <fieldset>
+      <legend>Skilttype</legend>
+      <div class="typer" id="typer"></div>
+    </fieldset>
+  </form>
+
+  <section class="kode" aria-label="Kode til skiltet">
+    <div class="rad">
+      <div><label for="ut-url">URL</label><input type="text" id="ut-url" readonly></div>
+      <button type="button" data-kopier="ut-url">Kopier</button>
+    </div>
+    <div class="rad">
+      <div><label for="ut-markdown">Markdown</label><input type="text" id="ut-markdown" readonly></div>
+      <button type="button" data-kopier="ut-markdown">Kopier</button>
+    </div>
+    <div class="rad">
+      <div><label for="ut-html">HTML</label><input type="text" id="ut-html" readonly></div>
+      <button type="button" data-kopier="ut-html">Kopier</button>
+    </div>
+  </section>
+
+  <footer>
+    Kildekoden ligger på <a href="https://github.com/storbukas/personlig-bilskilt">GitHub</a>.
+    Ikke tilknyttet Statens vegvesen.
+  </footer>
+</main>
+
+<script>
+  const skilttyper = {{SKILTTYPER}};
+  const maksTegn = {{MAKS_TEGN}};
+  const navn = { militaer: "militær" };
+
+  const felt = document.getElementById("kjennemerke");
+  const typer = document.getElementById("typer");
+  const bilde = document.getElementById("forhandsvisning");
+  const ut = {
+    url: document.getElementById("ut-url"),
+    markdown: document.getElementById("ut-markdown"),
+    html: document.getElementById("ut-html"),
+  };
+
+  document.getElementById("maks").textContent = maksTegn;
+  felt.maxLength = maksTegn;
+
+  for (const [type, farger] of Object.entries(skilttyper)) {
+    const etikett = document.createElement("label");
+    etikett.style.setProperty("--ramme", `#${farger.ramme}`);
+    etikett.style.setProperty("--skilt", `#${farger.bakgrunn}`);
+    etikett.style.setProperty("--flaggband", `#${farger.flaggband}`);
+    etikett.style.setProperty("--skrift", `#${farger.tekst}`);
+    const valg = document.createElement("input");
+    valg.type = "radio";
+    valg.name = "skilttype";
+    valg.value = type;
+    valg.checked = type === "vanlig";
+    etikett.append(valg, navn[type] ?? type);
+    typer.append(etikett);
+  }
+
+  const oppdater = () => {
+    felt.value = felt.value.toUpperCase().replace(/[^A-ZÆØÅ0-9 -]/g, "").slice(0, maksTegn);
+    const tekst = felt.value.trim() || felt.placeholder;
+    const type = document.querySelector("input[name=skilttype]:checked").value;
+    const sti = (type === "vanlig" ? "" : `${type}/`) + encodeURIComponent(tekst);
+    const url = `${location.origin}/${sti}`;
+
+    bilde.src = `/${sti}`;
+    bilde.alt = `Bilskilt med teksten ${tekst}`;
+    ut.url.value = url;
+    ut.markdown.value = `![${tekst}](${url})`;
+    ut.html.value = `<img src="${url}" alt="${tekst}">`;
+  };
+
+  document.getElementById("generator").addEventListener("input", oppdater);
+  document.getElementById("generator").addEventListener("submit", (hendelse) => hendelse.preventDefault());
+
+  for (const knapp of document.querySelectorAll("[data-kopier]")) {
+    knapp.addEventListener("click", async () => {
+      const kilde = document.getElementById(knapp.dataset.kopier);
+      try {
+        await navigator.clipboard.writeText(kilde.value);
+      } catch {
+        kilde.select();
+        document.execCommand("copy");
+      }
+      knapp.textContent = "Kopiert";
+      setTimeout(() => { knapp.textContent = "Kopier"; }, 1500);
+    });
+  }
+
+  oppdater();
+</script>
+</body>
+</html>

@@ -1,13 +1,13 @@
 {
   "compilerOptions": {
-    "target": "es2016",
-    "module": "commonjs",
-    "outDir": "./dist",
-    "rootDir": "./src",
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "webworker"],
+    "types": [],
     "strict": true,
-    "esModuleInterop": true
+    "noEmit": true,
+    "skipLibCheck": true
   },
-  "include": [
-    "./src/**/*.ts"
-  ]
+  "include": ["src", "test", "vitest.config.ts"]
 }

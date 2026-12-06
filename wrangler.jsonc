@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "personlig-bilskilt",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "routes": [{ "pattern": "personlig-bilskilt.storbukas.no/*", "zone_name": "storbukas.no" }],
+  "rules":[{ "type": "Text", "globs": ["**/*.svg", "**/*.html"], "fallthrough": true }],
+  "observability": { "enabled": true }
+}
